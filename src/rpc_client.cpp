@@ -8,7 +8,9 @@
 
 namespace reflex::rpc {
 
-RpcClient::RpcClient() : m_message_queue{MessageQueue::create_socket_message_queue(spdlog::default_logger())} {
+RpcClient::RpcClient(std::shared_ptr<spdlog::logger> logger)
+    : m_logger{std::move(logger)},
+      m_message_queue{MessageQueue::create_socket_message_queue(m_logger)} {
     m_message_queue->set_event_handler([this](const auto &event) {
         if (event == MessageQueue::event_e::client_disconnected) {
             m_stopped = true;
@@ -48,7 +50,7 @@ void RpcClient::disconnect() {
 }
 
 void RpcClient::on_message(const MessageQueue::message_s &msg) {
-    spdlog::debug("CLIENT: id: {} {}", msg.get_id().msg_id, msg.get_str());
+    SPDLOG_LOGGER_TRACE(m_logger, "CLIENT: id: {} {}", msg.get_id().msg_id, msg.get_str());
 
     const auto id = msg.get_id().msg_id;
     if (id < reserved_message_count) {
@@ -61,7 +63,7 @@ void RpcClient::on_message(const MessageQueue::message_s &msg) {
             (callback_it->second.on_message)(msg);
             m_response_callbacks.erase(callback_it);
         } else {
-            spdlog::error("Invalid response message id");
+            m_logger->error("Invalid response message id: {}", id);
         }
     }
 }

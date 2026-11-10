@@ -36,7 +36,7 @@ class RpcClient {
 public:
     using event_callback_t = std::function<void(MessageQueue::event_e event)>;
 
-    explicit RpcClient();
+    explicit RpcClient(std::shared_ptr<spdlog::logger> logger);
     ~RpcClient();
 
     void try_connect(std::string_view host,
@@ -63,6 +63,8 @@ private:
     [[nodiscard]] boost::json::value serialize_argument(const T &value, RpcSerializationContext &context);
 
     static constexpr auto reserved_message_count = 512;
+
+    std::shared_ptr<spdlog::logger> m_logger;
 
     event_callback_t m_event_callback;
     std::atomic<decltype(MessageQueue::message_s::id_t::msg_id)> m_next_message_id = reserved_message_count + 1;
