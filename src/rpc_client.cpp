@@ -13,8 +13,6 @@ RpcClient::RpcClient(std::shared_ptr<spdlog::logger> logger)
       m_message_queue{MessageQueue::create_socket_message_queue(m_logger)} {
     m_message_queue->set_event_handler([this](const auto &event) {
         if (event == MessageQueue::event_e::client_disconnected) {
-            m_stopped = true;
-
             const auto guard = std::lock_guard{m_response_callbacks_mutex};
             for (auto &callback : m_response_callbacks | std::views::values) {
                 callback.on_disconnect();
@@ -44,9 +42,7 @@ void RpcClient::set_event_callback(event_callback_t callback) { m_event_callback
 
 
 void RpcClient::disconnect() {
-    if (!m_stopped.exchange(true)) {
-        m_message_queue->stop();
-    }
+    m_message_queue->stop();
 }
 
 void RpcClient::on_message(const MessageQueue::message_s &msg) {
@@ -69,9 +65,7 @@ void RpcClient::on_message(const MessageQueue::message_s &msg) {
 }
 
 RpcClient::~RpcClient() {
-    if (!m_stopped.exchange(true)) {
-        m_message_queue->stop();
-    }
+    m_message_queue->stop();
 }
 
 } // namespace reflex::rpc

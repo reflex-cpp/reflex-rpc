@@ -71,21 +71,19 @@ private:
 
     HandleStorage m_handle_storage;
 
-    std::unique_ptr<MessageQueue> m_message_queue;
-    std::atomic_bool m_stopped = false;
-
-    std::jthread m_message_queue_thread;
-
     using response_callback_t = std::function<void(const MessageQueue::message_s &response_message)>;
     using disconnect_callback_t = std::function<void()>;
     struct response_handlers_s {
         response_callback_t on_message;
         disconnect_callback_t on_disconnect;
     };
-
     std::mutex m_response_callbacks_mutex{};
     std::unordered_map<decltype(MessageQueue::message_s::id_t::msg_id), response_handlers_s> m_response_callbacks;
     // TODO replace with std::vector + index storage
+
+    std::unique_ptr<MessageQueue> m_message_queue;
+
+    std::jthread m_message_queue_thread;
 
     template<typename ResultType>
     auto make_response_cb(auto &rec);
