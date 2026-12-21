@@ -4,7 +4,7 @@
 
 cmake_minimum_required(VERSION 3.25)
 
-project(reflex-rpc VERSION 3.0.1 LANGUAGES CXX)
+project(reflex-rpc VERSION 3.0.2 LANGUAGES CXX)
 
 option(REFLEX_RPC_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 option(REFLEX_RPC_INSTALL_CMAKE_CONFIG "Install CMake Config files" ${PROJECT_IS_TOP_LEVEL})

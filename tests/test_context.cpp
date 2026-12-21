@@ -19,6 +19,7 @@ namespace reflex::rpc::test {
 
 TestContext::TestContext(const test_options_s options)
     : thread_pool{options.thread_count},
+      client{spdlog::default_logger()},
       timeout_exit_thread{[this] {
           // TODO remove when cancellation support will be added to RPC client
           if (!finished.try_acquire_for(std::chrono::seconds{10})) {

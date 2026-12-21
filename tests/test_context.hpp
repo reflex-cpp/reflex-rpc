@@ -35,7 +35,7 @@ struct TestContext {
     std::binary_semaphore rpc_server_started{0};
     std::unique_ptr<RpcServer> server;
 
-    RpcClient client{};
+    RpcClient client;
 
     std::jthread timeout_exit_thread;
 
